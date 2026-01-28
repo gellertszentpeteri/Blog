@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace BlogAPI.Models;
 
@@ -16,6 +17,6 @@ public partial class Post
     public DateTime? ModTime { get; set; }
 
     public int? Blogger { get; set; }
-
+    [JsonIgnore]
     public virtual Blogger? BloggerNavigation { get; set; }
 }
