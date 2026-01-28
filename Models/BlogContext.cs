@@ -17,9 +17,11 @@ public partial class BlogContext : DbContext
 
     public virtual DbSet<Blogger> Bloggers { get; set; }
 
+    public virtual DbSet<Post> Posts { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySQL("server=localhost;database=Blog;user=root;password=");
+        => optionsBuilder.UseMySQL("server=localhost;database=blog;user=root;password=;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,6 +50,44 @@ public partial class BlogContext : DbContext
                 .HasDefaultValueSql("'NULL'")
                 .HasColumnType("datetime")
                 .HasColumnName("regTime");
+        });
+
+        modelBuilder.Entity<Post>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("posts");
+
+            entity.HasIndex(e => e.Blogger, "blogger");
+
+            entity.Property(e => e.Id)
+                .HasColumnType("int(11)")
+                .HasColumnName("id");
+            entity.Property(e => e.Blogger)
+                .HasDefaultValueSql("'NULL'")
+                .HasColumnType("int(11)")
+                .HasColumnName("blogger");
+            entity.Property(e => e.ModTime)
+                .HasDefaultValueSql("'NULL'")
+                .HasColumnType("datetime")
+                .HasColumnName("modTime");
+            entity.Property(e => e.Post1)
+                .HasDefaultValueSql("'NULL'")
+                .HasColumnType("text")
+                .HasColumnName("post");
+            entity.Property(e => e.RegTime)
+                .HasDefaultValueSql("'NULL'")
+                .HasColumnType("datetime")
+                .HasColumnName("regTime");
+            entity.Property(e => e.Title)
+                .HasMaxLength(30)
+                .HasDefaultValueSql("'NULL'")
+                .HasColumnName("title");
+
+            entity.HasOne(d => d.BloggerNavigation).WithMany(p => p.Posts)
+                .HasForeignKey(d => d.Blogger)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("posts_ibfk_1");
         });
 
         OnModelCreatingPartial(modelBuilder);

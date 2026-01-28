@@ -14,4 +14,6 @@ public partial class Blogger
     public DateTime? RegTime { get; set; }
 
     public DateTime? ModTime { get; set; }
+
+    public virtual ICollection<Post> Posts { get; set; } = new List<Post>();
 }
